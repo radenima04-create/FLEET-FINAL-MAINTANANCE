@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Our Garage — Inspeksi</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f0f4f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font-family:inherit;font-size:14px}
+::-webkit-scrollbar{display:none}
+.topbar{background:#1e3a5f;padding:12px 16px;color:#fff;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.topbar .t1{font-weight:800;font-size:15px}
+.topbar .t2{color:#94a3b8;font-size:11px;margin-top:2px}
+.wrap{max-width:680px;margin:0 auto;padding:16px 14px 90px}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e7eb;display:flex;z-index:50;box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+.bnav button{flex:1;padding:10px 0 14px;border:none;background:transparent;cursor:pointer;font-size:11px;font-weight:600;color:#94a3b8;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bnav button.active{color:#1e3a5f}
+.bnav .bicon{font-size:20px}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,.06);margin-bottom:12px;border:1px solid #e5e7eb}
+.inp{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #e5e7eb;font-size:14px;background:#f8fafc;outline:none;color:#1e293b;-webkit-appearance:none}
+.inp:focus{border-color:#1e3a5f}
+.btn{display:block;width:100%;padding:13px 16px;border-radius:12px;border:none;background:#1e3a5f;color:#fff;font-weight:700;font-size:14px;cursor:pointer;text-align:center;margin-bottom:8px}
+.btn.ghost{background:transparent;color:#1e3a5f;border:2px solid #1e3a5f}
+.btn.blue{background:#2563eb}
+.btn.red{background:#dc2626}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.pbar{height:6px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-top:10px}
+.pbar .fill{height:100%;background:#2563eb;border-radius:6px;transition:width .3s}
+.acc{border-radius:14px;overflow:hidden;border:1.5px solid #e5e7eb;margin-bottom:10px}
+.acc-head{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#f8fafc;border:none;cursor:pointer;width:100%;text-align:left}
+.acc-body{background:#fff}
+.item-row{padding:13px 16px;border-top:1px solid #f1f5f9}
+.sbtn{padding:6px 12px;border-radius:20px;border:2px solid #e5e7eb;background:#f9fafb;color:#9ca3af;cursor:pointer;font-size:12px;font-weight:600;margin-right:6px;margin-top:6px}
+.sbtn.ok-a{border-color:#16a34a;background:#f0fdf4;color:#16a34a}
+.sbtn.per-a{border-color:#d97706;background:#fffbeb;color:#d97706}
+.sbtn.urg-a{border-color:#dc2626;background:#fef2f2;color:#dc2626}
+.unit-btn{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:12px;border:1.5px solid #e5e7eb;background:#fff;cursor:pointer;margin-bottom:8px;width:100%;text-align:left}
+.avatar{width:40px;height:40px;border-radius:10px;background:#eef2ff;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.chip{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1.5px solid #e5e7eb;background:#fff;font-size:12px;font-weight:600;color:#64748b;cursor:pointer;margin-right:6px}
+.chip.active{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
+.rec-item{border-radius:12px;border:1.5px solid #e5e7eb;background:#fff;padding:14px;margin-bottom:10px;cursor:pointer}
+.badge{font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;margin-right:4px}
+.b-ok{background:#f0fdf4;color:#16a34a;border:1px solid #86efac}
+.b-per{background:#fffbeb;color:#d97706;border:1px solid #fcd34d}
+.b-urg{background:#fef2f2;color:#dc2626;border:1px solid #fca5a5}
+.b-layak{background:#f0fdf4;color:#16a34a;border:1px solid #86efac}
+.b-tidak{background:#fef2f2;color:#dc2626;border:1px solid #fca5a5}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:flex-end}
+.sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:20px 16px 40px}
+.handle{width:40px;height:4px;background:#e5e7eb;border-radius:4px;margin:0 auto 16px}
+.hint{font-size:12px;color:#94a3b8;margin-top:4px}
+.empty{text-align:center;padding:48px 24px;color:#94a3b8}
+.filter-scroll{display:flex;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;gap:0}
+</style>
+</head>
+<body>
+<div id="topbar" class="topbar">
+  <div><div class="t1">🚗 Our Garage — Inspeksi</div><div class="t2" id="tdate"></div></div>
+  <div id="ttime" style="font-weight:700;font-size:14px;color:#fff"></div>
+</div>
+<div class="wrap" id="app"></div>
+<nav class="bnav">
+  <button id="tab-inspeksi" class="active" onclick="switchTab('inspeksi')">
+    <span class="bicon">🔍</span>Inspeksi
+  </button>
+  <button id="tab-record" onclick="switchTab('record')">
+    <span class="bicon">📋</span>Record Harian
+  </button>
+</nav>
+
+<script>
+const UNITS = [
+  { polisi:"DK 1725 OY", label:"Ayla (Abu-Abu)" },
+  { polisi:"DK 1929 OI", label:"Ayla MT (Putih)" },
+  { polisi:"B 1080 TZT",  label:"Mirage (Merah)" },
+  { polisi:"DK 1963 XK",  label:"Brio Satya (Abu-Abu)" },
+  { polisi:"B 2647 SBK",  label:"Outlander (Putih)" },
+  { polisi:"DK 1008 AH",  label:"Avanza Grand (Abu-Abu)" },
+  { polisi:"L 1156 BM",   label:"HRV Prestige (Abu-Abu)" },
+  { polisi:"B 1300 URR",  label:"Yaris S (Silver)" },
+  { polisi:"DK 1950 FV",  label:"Yaris M (Merah)" },
+  { polisi:"DK 1835 FBZ", label:"Brio Satya I (Abu-Abu)" },
+  { polisi:"T 1875 UC",   label:"Brio Satya T (Abu-Abu)" },
+  { polisi:"DK 1162 ABY", label:"Brio Satya P (Putih)" },
+  { polisi:"DK 1510 ACQ", label:"Brio Facelift L (Lime)" },
+  { polisi:"DK 1579 ACZ", label:"Brio Facelift M (Merah)" },
+  { polisi:"DK 1759 ACL", label:"Rocky S (Silver)" },
+  { polisi:"DK 1328 ABZ", label:"Rocky K (Kuning)" },
+  { polisi:"DK 1587 ACE", label:"Rocky H (Hitam)" },
+  { polisi:"DK 1064 ACM", label:"Rocky AB (Abu-Abu)" },
+  { polisi:"DK 1179 FBP", label:"Ayla New I (Putih)" },
+  { polisi:"DK 1238 ACY", label:"Ayla New B (Hitam)" },
+  { polisi:"DK 1363 ADP", label:"Ayla New F (Merah)" },
+  { polisi:"DK 1299 ADP", label:"Ayla New BY (Putih)" },
+  { polisi:"DK 1362 ADP", label:"Ayla New BM (Hitam)" },
+  { polisi:"DK 1426 ACL", label:"Stargazer P (Putih)" },
+  { polisi:"DK 1428 ACL", label:"Stargazer S (Abu-Abu)" },
+  { polisi:"DK 1553 ACO", label:"Stargazer PN (Putih)" },
+  { polisi:"DK 1036 FCR", label:"Stargazer Essential H (Hitam)" },
+  { polisi:"DK 1578 ACG", label:"Terios P (Putih)" },
+  { polisi:"DK 1668 ABY", label:"Terios H (Hitam)" },
+  { polisi:"DK 1237 ACB", label:"Ertiga P (Putih)" },
+  { polisi:"DK 1609 ACB", label:"Ertiga H (Hitam)" },
+  { polisi:"B 1829 COU",  label:"Xpander Ultimate (Abu-Abu)" },
+  { polisi:"DK 1136 ABZ", label:"Xenia New (Putih)" },
+  { polisi:"DK 1465 AND", label:"Innova Zenix Hybrid (Hitam)" },
+  { polisi:"B 2099 TZB",  label:"Innova Reborn (Hitam)" },
+  { polisi:"DK 1843 ADE", label:"Creta Prime P (Putih)" },
+  { polisi:"DK 1499 ADU", label:"Creta Prime H (Hitam)" },
+  { polisi:"DK 1580 ADA", label:"Pajero Sport Dakar (Putih)" },
+  { polisi:"L 70 LEN",    label:"Mini Cooper S Cabrio (Biru)" },
+  { polisi:"DK 4985 FCQ", label:"Vespa B" },
+  { polisi:"DK 3454 FCP", label:"Vespa Primavera I (Hijau)" },
+  { polisi:"DK 3746 ACT", label:"Vespa K (Kuning)" },
+  { polisi:"DK 6077 FCR", label:"PCX (Hitam)" },
+  { polisi:"DK 3484 ADZ", label:"Fazzio T (Hijau)" },
+  { polisi:"DK 3485 ADZ", label:"Fazzio BM (Biru)" },
+  { polisi:"DK 4604 ADZ", label:"Fazzio O (Orange)" },
+  { polisi:"DK 4606 ADZ", label:"Fazzio P (Putih)" },
+  { polisi:"DK 2971 AEG", label:"NMAX A (Hijau)" },
+  { polisi:"DK 5232 AEF", label:"NMAX BY (Merah)" },
+  { polisi:"DK 5233 AEF", label:"NMAX F" },
+  { polisi:"DK 2077 AET", label:"Fazzio E (Perak)" },
+  { polisi:"DK 3400 FCW", label:"Fazzio D (Merah)" },
+  { polisi:"DK 4355 RF",  label:"NMAX ARK" },
+];
+
+const CHECKLIST = [
+  { id:"mesin", icon:"⚙️", label:"Mesin & Pelumas", items:[
+    { id:"oli",        label:"Oli Mesin",              hint:"Level MIN–MAX; warna coklat keemasan" },
+    { id:"coolant",    label:"Coolant / Air Radiator",  hint:"Level LOW–FULL; tidak keruh" },
+    { id:"minyak_rem", label:"Minyak Rem",              hint:"Level MIN–MAX; warna kuning jernih" },
+    { id:"aki",        label:"Aki / Baterai",           hint:"Terminal bersih, starter normal" },
+    { id:"belt",       label:"Fan Belt",                hint:"Tidak retak, tidak longgar, tidak berderit" },
+    { id:"bocor",      label:"Kebocoran Cairan",        hint:"Tidak ada tetesan di bawah kendaraan" },
+    { id:"air_wiper",  label:"Air Wiper",               hint:"Reservoir min 50%; semprotan berfungsi" },
+  ]},
+  { id:"ban", icon:"🔵", label:"Ban & Roda", items:[
+    { id:"ban_kiri_dpn",  label:"Ban Kiri Depan",     hint:"30–35 PSI" },
+    { id:"ban_kanan_dpn", label:"Ban Kanan Depan",    hint:"30–35 PSI" },
+    { id:"ban_kiri_blk",  label:"Ban Kiri Belakang",  hint:"30–35 PSI" },
+    { id:"ban_kanan_blk", label:"Ban Kanan Belakang", hint:"30–35 PSI" },
+    { id:"ban_serep",     label:"Ban Serep",           hint:"Min 35 PSI" },
+    { id:"tapak_ban",     label:"Tapak Ban",           hint:"Min 1.6mm; ideal >3mm" },
+    { id:"fisik_ban",     label:"Fisik Ban",           hint:"Tidak retak, tidak menonjol" },
+    { id:"velg",          label:"Velg & Baut Roda",   hint:"Tidak bengkok, baut lengkap" },
+  ]},
+  { id:"rem", icon:"🛑", label:"Sistem Rem", items:[
+    { id:"rem_depan",  label:"Rem Depan",    hint:"Tidak bunyi decit; pedal tidak ambles" },
+    { id:"rem_blkng",  label:"Rem Belakang", hint:"Pakem; kampas tidak habis" },
+    { id:"handbrake",  label:"Rem Parkir",   hint:"Menahan di tanjakan; max 7 klik" },
+  ]},
+  { id:"eksterior", icon:"💡", label:"Eksterior & Lampu", items:[
+    { id:"lampu_dpn",  label:"Lampu Depan",          hint:"Low & high beam menyala normal" },
+    { id:"lampu_blk",  label:"Lampu Belakang & Rem", hint:"Aktif saat pedal rem ditekan" },
+    { id:"sein",       label:"Sein & Hazard",         hint:"Kiri-kanan berfungsi" },
+    { id:"lampu_mdr",  label:"Lampu Mundur",          hint:"Menyala saat posisi R" },
+    { id:"kaca_dpn",   label:"Kaca Depan & Wiper",    hint:"Tidak retak; wiper bersih" },
+    { id:"spion",      label:"Kaca Spion",            hint:"Tidak retak; bisa diatur" },
+    { id:"bodi",       label:"Kondisi Bodi",          hint:"Tidak ada goresan/penyok baru" },
+    { id:"pintu",      label:"Pintu & Kunci",         hint:"Semua pintu rapat; central lock OK" },
+  ]},
+  { id:"interior", icon:"❄️", label:"Interior & AC", items:[
+    { id:"ac",         label:"AC — Suhu & Hembusan",   hint:"Terasa dingin; semua speed blower OK" },
+    { id:"kisi_ac",    label:"Kisi-kisi AC",           hint:"Tidak patah; bisa diarahkan" },
+    { id:"dashboard",  label:"Dashboard & Warning Lamp",hint:"Tidak ada lampu peringatan menyala" },
+    { id:"sabuk",      label:"Sabuk Pengaman",          hint:"Semua baris; klik lancar" },
+    { id:"klakson",    label:"Klakson",                 hint:"Berbunyi normal" },
+    { id:"p3k",        label:"Kotak P3K",              hint:"Tersedia & lengkap" },
+    { id:"stnk",       label:"STNK di Kendaraan",      hint:"Ada & valid (tidak expired)" },
+  ]},
+  { id:"bbm", icon:"⛽", label:"Bahan Bakar", items:[
+    { id:"level_bbm",  label:"Level BBM",               hint:"Min 1/4 tangki sebelum diserahkan" },
+    { id:"tipe_bbm",   label:"Tipe BBM Sesuai Unit",    hint:"Pertalite / Pertamax / Solar" },
+    { id:"bocor_bbm",  label:"Kebocoran Tangki/Selang", hint:"Tidak ada bau BBM" },
+  ]},
+];
+
+// ── utils ──
+const LS = 'og_v4';
+function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch{return[]}}
+function lsSet(v){try{localStorage.setItem(LS,JSON.stringify(v))}catch{}}
+function todayStr(){return new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'})}
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function timeStr(){return new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
+function fmtKm(n){return n?Number(n).toLocaleString('id-ID'):''}
+function isMoto(p){return /^DK [3-6]|^DK 2971/.test(p)}
+function el(tag,cls){const e=document.createElement(tag);if(cls)e.className=cls;return e}
+function div(cls,html){const e=el('div',cls);if(html)e.innerHTML=html;return e}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ── state ──
+let activeTab='inspeksi';
+let step='select'; // select | form | result
+let selUnit=null;
+let savedRecord=null;
+
+// form state
+let fInspektor='', fShift='Pagi', fKm='', fResults={}, fNotes={}, fExpanded='mesin', fLayak=null;
+
+function resetForm(){fInspektor='';fShift='Pagi';fKm='';fResults={};fNotes={};fExpanded='mesin';fLayak=null}
+
+// record tab state
+let rFilter='all';
+let dlOpen=false;
+let dlMode='tanggal';
+let dlUnit='';
+let dlDate='';
+
+// ── clock ──
+function updateClock(){
+  document.getElementById('tdate').textContent=todayStr();
+  document.getElementById('ttime').textContent=timeStr();
+}
+updateClock();
+setInterval(updateClock,60000);
+
+// ── tab ──
+function switchTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('.bnav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  render();
+}
+
+// ── checklist helpers ──
+function totalItems(){return CHECKLIST.reduce((a,c)=>a+c.items.length,0)}
+function filledCount(){return Object.keys(fResults).length}
+function pct(){return Math.round((filledCount()/totalItems())*100)||0}
+function urgentItems(){return CHECKLIST.flatMap(c=>c.items).filter(i=>fResults[i.id]==='URGENT')}
+function perhatianItems(){return CHECKLIST.flatMap(c=>c.items).filter(i=>fResults[i.id]==='PERHATIAN')}
+
+// ── CSV builder ──
+function buildCSV(recs){
+  const rows=[
+    ['LAPORAN INSPEKSI — OUR GARAGE INDONESIA GROUP'],
+    ['Dicetak',new Date().toLocaleString('id-ID')],
+    [''],
+    ['Tanggal','Waktu','Unit','Plat','Inspektor','Shift','KM','Kelayakan','OK','Perhatian','Urgent','Item Urgent','Item Perhatian'],
+  ];
+  recs.forEach(r=>{
+    rows.push([r.date,r.time,'"'+r.unit.label+'"',r.unit.polisi,r.inspektor,r.shift,r.km||'',r.layak==='layak'?'LAYAK':'TIDAK LAYAK',r.okCount,r.perhatianCount,r.urgentCount,'"'+(r.urgentList||[]).join('; ')+'"','"'+(r.perhatianList||[]).join('; ')+'"']);
+  });
+  rows.push([''],['--- DETAIL ---'],['']);
+  recs.forEach(r=>{
+    rows.push(['=== '+r.unit.polisi+' | '+r.date+' '+r.time+' | '+r.inspektor+' ===']);
+    rows.push(['Kategori','Item','Status','Catatan']);
+    CHECKLIST.forEach(cat=>cat.items.forEach(item=>{
+      const status=r.results[item.id]||'BELUM DICEK';
+      const note=((r.notes||{})[cat.id]||{})[item.id]||'';
+      rows.push(['"'+cat.label+'"','"'+item.label+'"',status,'"'+note+'"']);
+    }));
+    rows.push(['']);
+  });
+  return rows.map(r=>Array.isArray(r)?r.join(','):r).join('\n');
+}
+
+function doDownload(content,filename){
+  const blob=new Blob(['\uFEFF'+content],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+function copyText(txt){
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>alert('Berhasil dicopy!')).catch(()=>alert('Gagal copy.'))}
+  else{alert('Clipboard tidak tersedia.')}
+}
+
+// ── SUBMIT ──
+function submitForm(){
+  if(!fInspektor.trim()){alert('Nama inspektor wajib diisi.');return}
+  if(!fLayak){alert('Pilih status kelayakan unit.');return}
+  const urg=urgentItems(), per=perhatianItems();
+  const rec={
+    id:String(Date.now()), dateKey:todayKey(), date:todayStr(), time:timeStr(),
+    unit:selUnit, inspektor:fInspektor.trim(), shift:fShift, km:fKm, layak:fLayak,
+    results:Object.assign({},fResults), notes:JSON.parse(JSON.stringify(fNotes)),
+    okCount:Object.values(fResults).filter(v=>v==='OK').length,
+    perhatianCount:per.length, urgentCount:urg.length,
+    urgentList:urg.map(i=>i.label), perhatianList:per.map(i=>i.label),
+  };
+  const saved=lsGet(); lsSet([rec,...saved]);
+  savedRecord=rec; step='result'; render();
+}
+
+// ══════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ══════════════════════════════════════════════
+
+function renderSelect(){
+  const app=document.getElementById('app');
+  app.innerHTML='';
+  
+  const card=div('card');
+  card.innerHTML='<div style="font-weight:700;font-size:17px;margin-bottom:4px">Pilih Unit Kendaraan</div><div style="font-size:13px;color:#64748b;margin-bottom:12px">Ketik nomor polisi atau nama model</div>';
+  const inp=el('input','inp');inp.placeholder='Cari: DK 1587 atau Rocky...';inp.autocomplete='off';
+  inp.oninput=()=>renderUnitList(inp.value.trim().toLowerCase(), listWrap);
+  card.appendChild(inp);app.appendChild(card);
+  
+  const listWrap=div('');app.appendChild(listWrap);
+  renderUnitList('',listWrap);
+}
+
+function renderUnitList(q, container){
+  container.innerHTML='';
+  const units=q?UNITS.filter(u=>u.polisi.toLowerCase().includes(q)||u.label.toLowerCase().includes(q)):UNITS;
+  if(!units.length){container.innerHTML='<div class="empty"><div style="font-size:40px;margin-bottom:12px">🔍</div>Unit tidak ditemukan</div>';return}
+  units.forEach(u=>{
+    const btn=el('button','unit-btn');
+    btn.onclick=()=>{selUnit=u;step='form';resetForm();render()};
+    btn.innerHTML='<div class="avatar">'+(isMoto(u.polisi)?'🛵':'🚗')+'</div><div><div style="font-weight:700;font-size:14px">'+esc(u.polisi)+'</div><div style="font-size:12px;color:#64748b;margin-top:2px">'+esc(u.label)+'</div></div>';
+    container.appendChild(btn);
+  });
+}
+
+function renderForm(){
+  const app=document.getElementById('app');
+  app.innerHTML='';
+  const total=totalItems(), filled=filledCount(), p=pct();
+  const urg=urgentItems(), per=perhatianItems();
+  
+  // header
+  const hd=div('card');
+  hd.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-weight:700;font-size:15px;color:#1e3a5f">'+esc(selUnit.polisi)+'</div><div style="font-size:13px;color:#64748b">'+esc(selUnit.label)+' · '+todayStr()+'</div></div><button onclick="step=\'select\';render()" style="background:transparent;border:none;color:#94a3b8;font-size:22px;cursor:pointer;padding:4px;line-height:1">✕</button></div>';
+  const pb=div('pbar');const pf=div('fill');pf.style.width=p+'%';pb.appendChild(pf);hd.appendChild(pb);
+  hd.innerHTML+='' // keep
+  const ptext=div('');ptext.style.cssText='font-size:12px;color:#64748b;margin-top:5px';ptext.textContent=filled+'/'+total+' item · '+p+'%';
+  hd.appendChild(ptext);app.appendChild(hd);
+  
+  // info card
+  const info=div('card');
+  info.innerHTML='<div style="font-weight:700;font-size:14px;color:#1e3a5f;margin-bottom:12px">📋 Info Inspeksi</div>';
+  const grid=div('');grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px';
+  const nameWrap=div('');nameWrap.innerHTML='<div style="font-weight:600;font-size:13px;color:#475569;margin-bottom:5px">Nama Inspektor</div>';
+  const nameInp=el('input','inp');nameInp.placeholder='Nama teknisi';nameInp.value=fInspektor;nameInp.autocomplete='off';
+  nameInp.oninput=e=>fInspektor=e.target.value;nameWrap.appendChild(nameInp);
+  const shiftWrap=div('');shiftWrap.innerHTML='<div style="font-weight:600;font-size:13px;color:#475569;margin-bottom:5px">Shift</div>';
+  const shiftSel=el('select','inp');
+  ['Pagi','Siang','Malam'].forEach(s=>{const o=document.createElement('option');o.textContent=s;o.value=s;if(s===fShift)o.selected=true;shiftSel.appendChild(o)});
+  shiftSel.onchange=e=>fShift=e.target.value;shiftWrap.appendChild(shiftSel);
+  grid.appendChild(nameWrap);grid.appendChild(shiftWrap);info.appendChild(grid);
+  const kmLab=div('');kmLab.innerHTML='<div style="font-weight:600;font-size:13px;color:#475569;margin-bottom:5px">KM Odometer</div>';
+  const kmInp=el('input','inp');kmInp.type='number';kmInp.placeholder='contoh: 47500';kmInp.value=fKm;
+  kmInp.oninput=e=>fKm=e.target.value;kmLab.appendChild(kmInp);info.appendChild(kmLab);
+  app.appendChild(info);
+  
+  // progress strip
+  const ps=div('card');ps.style.cssText='background:#1e3a5f;color:#fff;display:flex;justify-content:space-around;text-align:center';
+  [{v:p+'%',s:'Progress',c:'#fff'},{v:filled,s:'Terisi',c:'#4ade80'},{v:per.length,s:'Perhatian',c:'#fbbf24'},{v:urg.length,s:'Urgent',c:'#f87171'}].forEach(x=>{
+    ps.innerHTML+='<div><div style="font-size:20px;font-weight:800;color:'+x.c+'">'+x.v+'</div><div style="font-size:11px;color:#94a3b8;margin-top:4px">'+x.s+'</div></div>';
+  });
+  app.appendChild(ps);
+  
+  // checklist accordion
+  CHECKLIST.forEach(cat=>{
+    const cFilled=cat.items.filter(i=>fResults[i.id]).length;
+    const hasUrg=cat.items.some(i=>fResults[i.id]==='URGENT');
+    const hasPer=cat.items.some(i=>fResults[i.id]==='PERHATIAN');
+    const dot=hasUrg?'#dc2626':hasPer?'#d97706':cFilled===cat.items.length?'#16a34a':'#9ca3af';
+    const open=fExpanded===cat.id;
+    const acc=div('acc');
+    const head=el('button','acc-head');
+    head.innerHTML='<span style="font-size:22px">'+cat.icon+'</span><div style="flex:1"><div style="font-weight:700;font-size:14px">'+esc(cat.label)+'</div><div style="font-size:12px;color:#64748b;margin-top:2px">'+cFilled+'/'+cat.items.length+' selesai</div></div><div style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;border-radius:50%;background:'+dot+'"></div><span>'+(open?'▲':'▼')+'</span></div>';
+    head.onclick=()=>{fExpanded=open?null:cat.id;renderForm()};
+    acc.appendChild(head);
+    if(open){
+      const body=div('acc-body');
+      cat.items.forEach(item=>{
+        const val=fResults[item.id]||null;
+        const row=div('item-row');
+        let badgeHtml='<span style="color:#cbd5e1;font-size:12px">—</span>';
+        if(val){const c={OK:'#16a34a',PERHATIAN:'#d97706',URGENT:'#dc2626'}[val];const bg={OK:'#f0fdf4',PERHATIAN:'#fffbeb',URGENT:'#fef2f2'}[val];const bd={OK:'#86efac',PERHATIAN:'#fcd34d',URGENT:'#fca5a5'}[val];const em={OK:'✅',PERHATIAN:'⚠️',URGENT:'🚨'}[val];badgeHtml='<span style="font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;background:'+bg+';color:'+c+';border:1px solid '+bd+'">'+em+' '+val+'</span>'}
+        row.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="flex:1;margin-right:12px"><div style="font-weight:600;font-size:14px">'+esc(item.label)+'</div><div class="hint">'+esc(item.hint)+'</div></div>'+badgeHtml+'</div>';
+        const btnWrap=div('');btnWrap.style.marginTop='10px';
+        ['OK','PERHATIAN','URGENT'].forEach(k=>{
+          const b=el('button','sbtn '+(val===k?{OK:'ok-a',PERHATIAN:'per-a',URGENT:'urg-a'}[k]:''));
+          const em={OK:'✅',PERHATIAN:'⚠️',URGENT:'🚨'}[k];
+          b.textContent=em+' '+k;
+          b.onclick=()=>{
+            if(fResults[item.id]===k)delete fResults[item.id];else fResults[item.id]=k;
+            renderForm();
+          };
+          btnWrap.appendChild(b);
+        });
+        row.appendChild(btnWrap);
+        if(val==='PERHATIAN'||val==='URGENT'){
+          const ni=el('input','inp');ni.style.marginTop='8px';ni.placeholder='Detail masalah...';
+          ni.value=((fNotes[cat.id]||{})[item.id]||'');
+          ni.oninput=e=>{if(!fNotes[cat.id])fNotes[cat.id]={};fNotes[cat.id][item.id]=e.target.value};
+          row.appendChild(ni);
+        }
+        body.appendChild(row);
+      });
+      const ta=el('textarea','inp');ta.rows=2;ta.placeholder='Catatan tambahan '+cat.label+'...';ta.style.cssText='margin:12px 16px 0;width:calc(100% - 32px);resize:none';
+      ta.value=((fNotes[cat.id]||{})['_cat']||'');
+      ta.oninput=e=>{if(!fNotes[cat.id])fNotes[cat.id]={};fNotes[cat.id]['_cat']=e.target.value};
+      body.appendChild(ta);
+      acc.appendChild(body);
+    }
+    app.appendChild(acc);
+  });
+  
+  // kelayakan
+  const lk=div('card');
+  lk.innerHTML='<div style="font-weight:700;font-size:14px;color:#1e3a5f;margin-bottom:14px">🏁 Status Kelayakan Unit</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="layak-grid"></div>';
+  app.appendChild(lk);
+  const lg=document.getElementById('layak-grid');
+  [{v:'layak',icon:'✅',label:'LAYAK',c:'#16a34a',bg:'#f0fdf4'},{v:'tidak',icon:'❌',label:'TIDAK LAYAK',c:'#dc2626',bg:'#fef2f2'}].forEach(o=>{
+    const b=el('button','');
+    const active=fLayak===o.v;
+    b.style.cssText='padding:16px;border-radius:12px;border:2.5px solid '+(active?o.c:'#e5e7eb')+';background:'+(active?o.bg:'#f8fafc')+';color:'+(active?o.c:'#94a3b8')+';cursor:pointer;font-size:20px;font-weight:700;width:100%';
+    b.innerHTML=o.icon+'<br><span style="font-size:13px">'+o.label+'</span>';
+    b.onclick=()=>{fLayak=o.v;renderForm()};
+    lg.appendChild(b);
+  });
+  
+  // submit
+  const canSubmit=filledCount()>0&&fInspektor.trim()&&fLayak;
+  const sb=el('button','btn');sb.textContent='Simpan & Lihat Rekap →';sb.style.fontSize='16px';sb.style.padding='16px';sb.disabled=!canSubmit;
+  sb.onclick=submitForm;app.appendChild(sb);
+  const hints=[filledCount()<totalItems()&&(totalItems()-filledCount())+' item belum dicek',!fInspektor.trim()&&'Nama inspektor wajib',!fLayak&&'Status kelayakan belum dipilih'].filter(Boolean);
+  if(hints.length){const ht=div('');ht.style.cssText='text-align:center;font-size:12px;color:#94a3b8;margin-bottom:8px';ht.textContent=hints.join(' · ');app.appendChild(ht)}
+}
+
+function renderResult(){
+  const app=document.getElementById('app');app.innerHTML='';
+  const r=savedRecord;const ok=r.layak==='layak';
+  
+  app.innerHTML+='<div class="card"><div style="font-weight:800;font-size:18px">📄 Rekap Inspeksi</div><div style="font-size:12px;color:#64748b;margin-top:6px">'+esc(r.unit.polisi)+' · '+r.date+' · '+r.time+'</div></div>';
+  
+  const sc=div('card');sc.style.cssText='text-align:center;border:2px solid '+(ok?'#86efac':'#fca5a5')+';background:'+(ok?'#f0fdf4':'#fef2f2');
+  sc.innerHTML='<div style="font-size:48px">'+(ok?'✅':'❌')+'</div><div style="font-weight:800;font-size:20px;color:'+(ok?'#16a34a':'#dc2626')+';margin-top:8px">'+(ok?'UNIT LAYAK JALAN':'UNIT TIDAK LAYAK')+'</div><div style="font-size:13px;color:#64748b;margin-top:6px">'+esc(r.unit.polisi)+' — '+esc(r.unit.label)+'</div><div style="font-size:12px;color:#94a3b8;margin-top:4px">'+esc(r.inspektor)+' · Shift '+r.shift+(r.km?' · KM '+fmtKm(r.km):'')+'</div>';
+  app.appendChild(sc);
+  
+  const sg=div('');sg.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px';
+  [{l:'OK',v:r.okCount,c:'#16a34a',bg:'#f0fdf4',b:'#86efac'},{l:'PERHATIAN',v:r.perhatianCount,c:'#d97706',bg:'#fffbeb',b:'#fcd34d'},{l:'URGENT',v:r.urgentCount,c:'#dc2626',bg:'#fef2f2',b:'#fca5a5'}].forEach(x=>{
+    sg.innerHTML+='<div style="background:'+x.bg+';border-radius:12px;padding:12px;text-align:center;border:1.5px solid '+x.b+'"><div style="font-size:26px;font-weight:800;color:'+x.c+'">'+x.v+'</div><div style="font-size:10px;font-weight:700;color:'+x.c+'">'+x.l+'</div></div>';
+  });
+  app.appendChild(sg);
+  
+  if(r.urgentCount>0){const uc=div('card');uc.style.cssText='background:#fef2f2;border:1.5px solid #fca5a5';uc.innerHTML='<div style="font-weight:700;font-size:14px;color:#dc2626;margin-bottom:8px">🚨 Item URGENT</div>'+r.urgentList.map(l=>'<div style="font-size:13px;font-weight:600;padding:4px 0;border-bottom:1px solid #fecaca">• '+esc(l)+'</div>').join('');app.appendChild(uc)}
+  if(r.perhatianCount>0){const pc=div('card');pc.style.cssText='background:#fffbeb;border:1.5px solid #fcd34d';pc.innerHTML='<div style="font-weight:700;font-size:14px;color:#d97706;margin-bottom:8px">⚠️ Item PERHATIAN</div>'+r.perhatianList.map(l=>'<div style="font-size:13px;font-weight:600;padding:4px 0;border-bottom:1px solid #fde68a">• '+esc(l)+'</div>').join('');app.appendChild(pc)}
+  
+  const rows=[['INSPEKSI HARIAN — OUR GARAGE'],['Tanggal',r.date],['Waktu',r.time],['Unit',r.unit.polisi+' — '+r.unit.label],['Inspektor',r.inspektor],['Shift',r.shift],['KM',r.km||''],['Kelayakan',ok?'LAYAK':'TIDAK LAYAK'],[''],['Kategori','Item','Status','Catatan']];
+  CHECKLIST.forEach(cat=>cat.items.forEach(item=>{rows.push([cat.label,item.label,r.results[item.id]||'BELUM DICEK',((r.notes||{})[cat.id]||{})[item.id]||''])}));
+  const csvTxt=rows.map(x=>x.join(',')).join('\n');
+  
+  const b1=el('button','btn blue');b1.textContent='📋 Copy Data → Google Sheets';b1.onclick=()=>copyText(csvTxt);app.appendChild(b1);
+  const b2=el('button','btn ghost');b2.textContent='+ Inspeksi Unit Baru';b2.onclick=()=>{step='select';selUnit=null;render()};app.appendChild(b2);
+  const b3=el('button','btn ghost');b3.textContent='📋 Lihat Record Harian';b3.onclick=()=>switchTab('record');app.appendChild(b3);
+}
+
+function renderRecord(){
+  const app=document.getElementById('app');app.innerHTML='';
+  const records=lsGet();
+  const tk=todayKey();
+  const dates=[...new Set(records.map(r=>r.dateKey))].sort().reverse();
+  const unitList=[...new Set(records.map(r=>r.unit.polisi))].sort();
+  const todayRecs=records.filter(r=>r.dateKey===tk);
+  
+  // header
+  const hd=div('card');
+  const hdRow=div('');hdRow.style.cssText='display:flex;justify-content:space-between;align-items:center';
+  hdRow.innerHTML='<div><div style="font-weight:700;font-size:15px;color:#1e3a5f">📋 Record Inspeksi Harian</div><div style="font-size:13px;color:#64748b;margin-top:4px">'+records.length+' total inspeksi tersimpan</div></div>';
+  if(records.length>0){
+    const dlBtn=el('button','');dlBtn.style.cssText='padding:8px 14px;border-radius:10px;border:1.5px solid #1e3a5f;background:'+(dlOpen?'#1e3a5f':'transparent')+';color:'+(dlOpen?'#fff':'#1e3a5f')+';font-weight:700;font-size:13px;cursor:pointer';
+    dlBtn.textContent='⬇️ Download';dlBtn.onclick=()=>{dlOpen=!dlOpen;renderRecord()};hdRow.appendChild(dlBtn);
+  }
+  hd.appendChild(hdRow);app.appendChild(hd);
+  
+  // download panel
+  if(dlOpen&&records.length>0){
+    const dp=div('card');dp.style.cssText='border:2px solid #1e3a5f;background:#f8fafc';
+    dp.innerHTML='<div style="font-weight:700;font-size:14px;color:#1e3a5f;margin-bottom:12px">⬇️ Download Data Inspeksi</div>';
+    const mg=div('');mg.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px';
+    [{v:'unit',icon:'🚗',label:'Per Unit'},{v:'tanggal',icon:'📅',label:'Per Tanggal'}].forEach(o=>{
+      const b=el('button','');const active=dlMode===o.v;
+      b.style.cssText='padding:12px 8px;border-radius:10px;border:2px solid '+(active?'#1e3a5f':'#e5e7eb')+';background:'+(active?'#eef2ff':'#fff')+';color:'+(active?'#1e3a5f':'#64748b')+';font-weight:700;font-size:13px;cursor:pointer;text-align:center;width:100%';
+      b.innerHTML='<div style="font-size:22px;margin-bottom:4px">'+o.icon+'</div>'+o.label;
+      b.onclick=()=>{dlMode=o.v;renderRecord()};mg.appendChild(b);
+    });
+    dp.appendChild(mg);
+    
+    if(dlMode==='unit'){
+      dp.innerHTML+='<div style="font-weight:600;font-size:13px;color:#475569;margin-bottom:6px">Pilih Unit Kendaraan</div>';
+      const sel=el('select','inp');sel.innerHTML='<option value="">-- Pilih unit --</option>';
+      unitList.forEach(p=>{const u=records.find(r=>r.unit.polisi===p);const cnt=records.filter(r=>r.unit.polisi===p).length;const o=document.createElement('option');o.value=p;o.textContent=p+(u?' — '+u.unit.label:'')+' ('+cnt+' record)';if(p===dlUnit)o.selected=true;sel.appendChild(o)});
+      sel.onchange=e=>dlUnit=e.target.value;dp.appendChild(sel);
+    } else {
+      dp.innerHTML+='<div style="font-weight:600;font-size:13px;color:#475569;margin-bottom:6px">Pilih Tanggal</div>';
+      const sel=el('select','inp');sel.innerHTML='<option value="">-- Pilih tanggal --</option>';
+      dates.forEach(dk=>{const cnt=records.filter(r=>r.dateKey===dk).length;const lbl=dk===tk?'Hari Ini':new Date(dk).toLocaleDateString('id-ID',{weekday:'short',day:'2-digit',month:'long'});const o=document.createElement('option');o.value=dk;o.textContent=lbl+' ('+cnt+' inspeksi)';if(dk===dlDate)o.selected=true;sel.appendChild(o)});
+      sel.onchange=e=>dlDate=e.target.value;dp.appendChild(sel);
+    }
+    
+    const note=div('');note.style.cssText='font-size:12px;color:#64748b;margin:10px 0';note.textContent='File CSV — bisa dibuka di Excel / Google Sheets, atau dikirim ke grup WA.';dp.appendChild(note);
+    const dlGo=el('button','btn');dlGo.textContent='⬇️ Download CSV Sekarang';
+    dlGo.onclick=()=>{
+      if(dlMode==='unit'){
+        const sel=document.querySelector('#app select');if(sel)dlUnit=sel.value;
+        if(!dlUnit){alert('Pilih unit dulu.');return}
+        const recs=records.filter(r=>r.unit.polisi===dlUnit);
+        if(!recs.length){alert('Tidak ada data untuk unit ini.');return}
+        doDownload(buildCSV(recs),'inspeksi_'+dlUnit.replace(/\s/g,'_')+'.csv');
+      } else {
+        const sel=document.querySelector('#app select');if(sel)dlDate=sel.value;
+        if(!dlDate){alert('Pilih tanggal dulu.');return}
+        const recs=records.filter(r=>r.dateKey===dlDate);
+        if(!recs.length){alert('Tidak ada data untuk tanggal ini.');return}
+        doDownload(buildCSV(recs),'inspeksi_'+dlDate+'.csv');
+      }
+    };
+    dp.appendChild(dlGo);app.appendChild(dp);
+  }
+  
+  if(records.length===0){
+    app.innerHTML+='<div class="empty"><div style="font-size:48px;margin-bottom:12px">📭</div><div style="font-weight:600;font-size:15px;margin-bottom:8px">Belum ada record</div><div>Selesaikan inspeksi pertama untuk melihat history di sini.</div></div>';
+    return;
+  }
+  
+  // today summary
+  if(todayRecs.length>0){
+    const ts=div('card');ts.style.cssText='background:#1e3a5f;color:#fff';
+    ts.innerHTML='<div style="font-weight:700;font-size:12px;color:#94a3b8;margin-bottom:10px;letter-spacing:.5px">📊 RINGKASAN HARI INI</div><div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px"><div><div style="font-size:22px;font-weight:800">'+todayRecs.length+'</div><div style="font-size:11px;color:#94a3b8;margin-top:4px">Inspeksi</div></div><div><div style="font-size:22px;font-weight:800;color:#4ade80">'+todayRecs.filter(r=>r.layak==='layak').length+'</div><div style="font-size:11px;color:#94a3b8;margin-top:4px">Layak</div></div><div><div style="font-size:22px;font-weight:800;color:#f87171">'+todayRecs.reduce((a,r)=>a+r.urgentCount,0)+'</div><div style="font-size:11px;color:#94a3b8;margin-top:4px">Total Urgent</div></div></div>';
+    app.appendChild(ts);
+  }
+  
+  // date filter
+  const fs=div('filter-scroll');
+  ['all',...dates].forEach(dk=>{
+    const active=rFilter===dk;const label=dk==='all'?'Semua':dk===tk?'📅 Hari Ini':new Date(dk).toLocaleDateString('id-ID',{day:'2-digit',month:'short'});
+    const ch=el('button','chip'+(active?' active':''));ch.textContent=label;ch.style.marginRight='6px';
+    ch.onclick=()=>{rFilter=dk;renderRecord()};fs.appendChild(ch);
+  });
+  app.appendChild(fs);
+  
+  // grouped list
+  const filtered=rFilter==='all'?records:records.filter(r=>r.dateKey===rFilter);
+  const grouped={};filtered.forEach(r=>{if(!grouped[r.dateKey])grouped[r.dateKey]=[];grouped[r.dateKey].push(r)});
+  Object.keys(grouped).sort().reverse().forEach(dk=>{
+    const d=new Date(dk);const dayLabel=dk===tk?'📅 Hari Ini':d.toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+    const grpHdr=div('');grpHdr.style.cssText='font-weight:700;font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px';grpHdr.textContent=dayLabel;app.appendChild(grpHdr);
+    grouped[dk].forEach(r=>{
+      const ok=r.layak==='layak';
+      const item=div('rec-item');
+      item.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="flex:1;margin-right:8px"><div style="font-weight:700;font-size:14px">'+esc(r.unit.polisi)+' — '+esc(r.unit.label)+'</div><div style="font-size:12px;color:#64748b;margin-top:2px">'+r.time+' · Shift '+r.shift+' · '+esc(r.inspektor)+(r.km?' · KM '+fmtKm(r.km):'')+' </div></div><span class="badge '+(ok?'b-layak':'b-tidak')+'">'+(ok?'✅ LAYAK':'❌ TIDAK')+'</span></div><div style="margin-top:8px"><span class="badge b-ok">✅ '+r.okCount+' OK</span>'+(r.perhatianCount>0?'<span class="badge b-per">⚠️ '+r.perhatianCount+'</span>':'')+(r.urgentCount>0?'<span class="badge b-urg">🚨 '+r.urgentCount+'</span>':'')+'</div>';
+      item.onclick=()=>openModal(r);app.appendChild(item);
+    });
+  });
+}
+
+function openModal(r){
+  const ov=div('overlay');
+  const sh=div('sheet');sh.innerHTML='<div class="handle"></div>';
+  const ok=r.layak==='layak';
+  sh.innerHTML+='<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div><div style="font-weight:800;font-size:16px">'+esc(r.unit.polisi)+'</div><div style="font-size:13px;color:#64748b;margin-top:2px">'+esc(r.unit.label)+'</div><div style="font-size:12px;color:#94a3b8;margin-top:2px">'+r.date+' · '+r.time+' · '+esc(r.inspektor)+(r.km?' · KM '+fmtKm(r.km):'')+'</div></div><span class="badge '+(ok?'b-layak':'b-tidak')+'" style="font-size:12px;padding:4px 12px">'+(ok?'✅ LAYAK':'❌ TIDAK LAYAK')+'</span></div>';
+  sh.innerHTML+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px"><div style="background:#f0fdf4;border-radius:10px;padding:10px;text-align:center;border:1px solid #86efac"><div style="font-size:20px;font-weight:800;color:#16a34a">'+r.okCount+'</div><div style="font-size:11px;font-weight:700;color:#16a34a">OK</div></div><div style="background:#fffbeb;border-radius:10px;padding:10px;text-align:center;border:1px solid #fcd34d"><div style="font-size:20px;font-weight:800;color:#d97706">'+r.perhatianCount+'</div><div style="font-size:11px;font-weight:700;color:#d97706">PERHATIAN</div></div><div style="background:#fef2f2;border-radius:10px;padding:10px;text-align:center;border:1px solid #fca5a5"><div style="font-size:20px;font-weight:800;color:#dc2626">'+r.urgentCount+'</div><div style="font-size:11px;font-weight:700;color:#dc2626">URGENT</div></div></div>';
+  if(r.urgentCount>0)sh.innerHTML+='<div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-weight:700;font-size:13px;color:#dc2626;margin-bottom:6px">🚨 Item URGENT</div>'+(r.urgentList||[]).map(l=>'<div style="font-size:13px;font-weight:600;padding:3px 0">• '+esc(l)+'</div>').join('')+'</div>';
+  if(r.perhatianCount>0)sh.innerHTML+='<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-weight:700;font-size:13px;color:#d97706;margin-bottom:6px">⚠️ Item PERHATIAN</div>'+(r.perhatianList||[]).map(l=>'<div style="font-size:13px;font-weight:600;padding:3px 0">• '+esc(l)+'</div>').join('')+'</div>';
+  
+  const rows=[['INSPEKSI — OUR GARAGE'],['Tanggal',r.date],['Waktu',r.time],['Unit',r.unit.polisi+' — '+r.unit.label],['Inspektor',r.inspektor],['Shift',r.shift],['KM',r.km||''],['Kelayakan',ok?'LAYAK':'TIDAK LAYAK'],[''],['Kategori','Item','Status','Catatan']];
+  CHECKLIST.forEach(cat=>cat.items.forEach(item=>{rows.push([cat.label,item.label,r.results[item.id]||'BELUM DICEK',((r.notes||{})[cat.id]||{})[item.id]||''])}));
+  const csvTxt=rows.map(x=>x.join(',')).join('\n');
+  
+  const acts=div('');acts.style.cssText='display:flex;flex-direction:column;gap:8px;margin-top:8px';
+  const b1=el('button','btn blue');b1.textContent='📋 Copy ke Google Sheets';b1.onclick=()=>copyText(csvTxt);acts.appendChild(b1);
+  const b2=el('button','btn red');b2.textContent='🗑 Hapus Record';
+  b2.onclick=()=>{
+    if(!confirm('Hapus record ini?'))return;
+    const recs=lsGet().filter(x=>x.id!==r.id);lsSet(recs);ov.remove();renderRecord();
+  };acts.appendChild(b2);
+  const b3=el('button','btn ghost');b3.textContent='Tutup';b3.onclick=()=>ov.remove();acts.appendChild(b3);
+  sh.appendChild(acts);
+  ov.appendChild(sh);
+  ov.onclick=e=>{if(e.target===ov)ov.remove()};
+  document.body.appendChild(ov);
+}
+
+// ── MAIN RENDER ──
+function render(){
+  const app=document.getElementById('app');app.innerHTML='';
+  if(activeTab==='inspeksi'){
+    if(step==='select')renderSelect();
+    else if(step==='form')renderForm();
+    else renderResult();
+  } else {
+    renderRecord();
+  }
+}
+
+render();
+</script>
+</body>
+</html>
